@@ -1,0 +1,16 @@
+.scratch/
+__pycache__/
+*.py[cod]
+.venv/
+*.key
+*.pem
+*.p12
+*.pfx
+.env*
+api-key
+api_key
+credentials.json
+secrets.json
+.DS_Store
+results/tmp-*
+*.tmp
