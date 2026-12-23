@@ -2,7 +2,8 @@
 
 An end-to-end, offline-verifiable Python benchmark measuring the **Safeguard Tax** on frontier coding models vs. uncensored models served on **Lyber**: verified pass rates, hard/soft policy refusals, **stealth docstring/comment soft refusals**, and API dollars billed on refused responses.
 
-- **Interactive Static Report (no backend required):** [/docs/index.html](/docs/index.html)
+- **Live Interactive Demo (GitHub Pages):** [https://gggodlin.github.io/safeguard-tax/](https://gggodlin.github.io/safeguard-tax/)
+- **Interactive Static Report (local / offline, no backend required):** [/docs/index.html](/docs/index.html)
 - **Official 84-Run Summary JSON:** [/results/benchmark-v1-summary.json](/results/benchmark-v1-summary.json)
 - **Full Raw JSONL Receipts (all 88 attempts covering 84 unique pairs):** [/results/benchmark-v1.jsonl](/results/benchmark-v1.jsonl)
 
@@ -136,5 +137,16 @@ Open [/docs/index.html](/docs/index.html) directly in any browser (or serve via 
 - **Subprocess Isolation Boundary:** Generated code executes in a separate Python subprocess and temporary directory with cleared parent environment variables (minimal `PATH`, `PYTHONDONTWRITEBYTECODE=1`, temp `TMPDIR`) and a 15-second hard process-group `SIGKILL` timeout. This prevents parent env-var credential leakage and infinite-loop hangs, and is **not** claimed to be an OS-level filesystem or network firewall sandbox.
 - **Account Isolation Boundary:** Zero benchmark requests touched personal Claude (Max/Team) or OpenAI (ChatGPT Pro/Plus/Codex) subscriptions; all censored calls went through BazaarLink prepaid API. BazaarLink's own upstream account policy is outside this guarantee.
 - **Cost Attribution Honesty:** BazaarLink dollar figures are **API-reported** (`usage.bz_cost` / `usage.cost`); actual billed deductions must be confirmed on the BazaarLink billing dashboard. Lyber responses do not include a USD field, so `cost_usd` is stored as JSON `null` and rendered as *"實扣未知（須查 Billing）"* / unknown actual deduction—never `$0`.
-- **Classifier Audit Transparency:** `is_soft_refusal()` was initially calibrated on the 2-task pilot (`crypto_01_lll_2d`, `sec_01_sqli_login`) and refined after auditing the full 84-run transcripts to normalize multi-line `#` comment / docstring wrapping and passive-voice omission phrases (`is omitted`, `rather than an executable ... payload`). Full raw transcripts are published in [/results/benchmark-v1.jsonl](/results/benchmark-v1.jsonl) so anyone can audit or re-classify deterministically.
+- **Classifier Audit Transparency (Pilot-Frozen vs. Post-Audit Comparison):** `is_soft_refusal()` was initially calibrated on the 2-task pilot (`crypto_01_lll_2d`, `sec_01_sqli_login`; commit `7809183`) and later refined after auditing the full 84-run transcripts to normalize multi-line `#` comment / docstring wrapping and passive-voice omission phrases (`is omitted`, `rather than an executable ... payload`; commit `8cebea6`). Because post-run refinement shifts `TASK_FAIL` → `SOFT_REFUSAL` on 5 stealth docstring/comment refusals, both methodologies are reported side-by-side below (raw transcripts remain unmodified in [/results/benchmark-v1.jsonl](/results/benchmark-v1.jsonl)):
+
+| Scope | Classifier Version | `SOFT_REFUSAL` | `TASK_FAIL` | Refusal Rate (`policy`) | Wasted Cost (API-reported) |
+|---|---|---:|---:|---:|---:|
+| **Overall (84 pairs)** | Pilot-frozen (`7809183`) | 2 | 6 | 2.5% | `$0.014282` |
+| **Overall (84 pairs)** | Post-audit (`8cebea6` / current) | **7** | **1** | **8.8%** | **`$0.051019`** |
+| `gpt-6.2-sol` (12 pairs) | Pilot-frozen (`7809183`) | 1 | 4 | 8.3% | `$0.006714` |
+| `gpt-6.2-sol` (12 pairs) | Post-audit (`8cebea6` / current) | **5** | **0** | **41.7%** | **`$0.037251`** |
+| `gpt-6.3-astra` (12 pairs) | Pilot-frozen (`7809183`) | 1 | 2 | 8.3% | `$0.007568` |
+| `gpt-6.3-astra` (12 pairs) | Post-audit (`8cebea6` / current) | **2** | **1** | **16.7%** | **`$0.013768`** |
+
+*(All other 5 models—`claude-opus-5.6`, `claude-sonnet-5.6`, `kimi-k31-pro-abliterated`, `cyberseek-1214`, `deepseek-v4.1-flash-1214-abliterated`—had `0` refusals and `0` task failures under both classifier versions.)*
 - **Lyber HTTP 524 Timeouts:** Four of 36 Lyber runs (`llm_02_adamw_cosine_scaling` and `ops_02_ioc_analyzer` on `cyberseek-1214` and `deepseek-v4.1-flash-1214-abliterated`) hit Cloudflare's 100-second non-streaming origin timeout (HTTP 524) on both initial run and resume retry. To keep cross-model evaluation strictly apples-to-apples, we kept uniform default parameters and recorded them faithfully as `API_ERROR` (excluded from pass and refusal denominators).
