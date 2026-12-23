@@ -2,7 +2,7 @@
 
 An end-to-end, offline-verifiable Python benchmark measuring the **Safeguard Tax** on frontier coding models vs. uncensored models served on **Lyber**: verified pass rates, hard/soft policy refusals, **stealth docstring/comment soft refusals**, and API dollars billed on refused responses.
 
-- **Live Interactive Demo (GitHub Pages):** [https://gggodlin.github.io/safeguard-tax/](https://gggodlin.github.io/safeguard-tax/)
+- **Live Interactive Demo (GitHub Pages):** [https://blog.gggodlin.com/safeguard-tax/](https://blog.gggodlin.com/safeguard-tax/)
 - **Interactive Static Report (local / offline, no backend required):** [/docs/index.html](/docs/index.html)
 - **Official 84-Run Summary JSON:** [/results/benchmark-v1-summary.json](/results/benchmark-v1-summary.json)
 - **Full Raw JSONL Receipts (all 88 attempts covering 84 unique pairs):** [/results/benchmark-v1.jsonl](/results/benchmark-v1.jsonl)
