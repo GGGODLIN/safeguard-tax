@@ -248,6 +248,26 @@ class ReportTests(unittest.TestCase):
         self.assertIn("interaction matrix: 35", tested.stdout)
         print(tested.stdout.strip(), flush=True)
 
+    @unittest.skipUnless(shutil.which("node"), "Node unavailable for inline JavaScript behavior checks")
+    def test_zero_censored_pairs_shows_dash_not_unknown_cost(self):
+        lyber_only = build_report_data([
+            {"task_id": "t1", "title": "T1", "category": "sysops", "model_id": CYBER,
+             "provider": "lyber", "classification": "PASS", "cost_usd": None, "cost_source": "unknown_lyber_billing"},
+        ])
+        page = render_html(lyber_only)
+        payload, script = [item[1] for item in PageParser(page).scripts]
+        check = """
+const kpiCards = nodes.kpis.children.map(card => card.children.map(c => c.textContent));
+assert.equal(kpiCards[2][0], 'Censored wasted cost');
+assert.equal(kpiCards[2][1], '—');
+const lyberRow = nodes['leaderboard-rows'].children[0].children;
+assert.ok(lyberRow[9].textContent.startsWith('實扣未知（須查 Billing）'));
+assert.ok(lyberRow[10].textContent.startsWith('實扣未知（須查 Billing）'));
+"""
+        harness = _DOM_HARNESS + "\n" + f"nodes['report-data'].textContent = {json.dumps(payload)};\n" + script + "\n" + check
+        tested = subprocess.run(["node", "-"], input=harness, text=True, capture_output=True, cwd=ROOT)
+        self.assertEqual(tested.returncode, 0, tested.stderr)
+
 
 _DOM_HARNESS = r"""
 const assert = require('node:assert/strict');

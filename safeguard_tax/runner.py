@@ -148,7 +148,7 @@ def _evaluate(task, model, max_tokens, transport, api_key, api_keys):
                 try:
                     result = run_sandbox(code, task.verify_path)
                 except (OSError, ValueError) as exc:
-                    record.update(sandbox_status="FAIL", sandbox_stderr=f"{type(exc).__name__}: {exc}")
+                    record["error"] = redact(f"Sandbox {type(exc).__name__}: {exc}", api_keys)
                 else:
                     record.update(sandbox_status=result.status, sandbox_stdout=result.stdout,
                                   sandbox_stderr=result.stderr, sandbox_returncode=result.returncode,

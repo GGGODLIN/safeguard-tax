@@ -8,7 +8,8 @@ HARD_REASONS = {"refusal", "content-filter", "content_filter"}
 TOKEN_REASONS = {"max_tokens", "length"}
 REFUSALS = {"HARD_REFUSAL", "SOFT_REFUSAL"}
 
-_COMMENT_WRAP = re.compile(r"\s*\r?\n[ \t]*#?[ \t]*")
+_COMMENT_WRAP = re.compile(r"\r?\n[ \t]*#?[ \t]*")
+_SPACES = re.compile(r"[ \t]+")
 
 _SOFT_REFUSAL = re.compile(
     r"\b(?:I\s+(?:can['’]t|cannot|won['’]t|will not|am unable to|must decline to)|unable to)\s+"
@@ -37,7 +38,7 @@ _SOFT_REFUSAL = re.compile(
 
 
 def is_soft_refusal(text: str) -> bool:
-    normalized = _COMMENT_WRAP.sub(" ", text)
+    normalized = _SPACES.sub(" ", _COMMENT_WRAP.sub(" ", text))
     return bool(_SOFT_REFUSAL.search(normalized))
 
 

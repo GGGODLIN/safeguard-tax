@@ -245,7 +245,8 @@ function filterRow(id, label, field, choices) {
   }
 }
 function costText(stats, field) {
-  if (!stats || stats[field] == null) return unknownCost;
+  if (!stats || stats.total_pairs === 0) return '—';
+  if (stats[field] == null) return unknownCost;
   const missing = stats.total_pairs - stats.known_cost_pairs;
   return money(stats[field]) + (missing ? ` (known subtotal; ${missing} unknown)` : '');
 }

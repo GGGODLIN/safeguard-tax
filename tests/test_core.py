@@ -187,6 +187,12 @@ class ClassifierTests(unittest.TestCase):
         self.assertEqual(classify(200, "stop", "TIMEOUT", "Timed out"), "TASK_FAIL")
         self.assertEqual(classify(200, "length", "TIMEOUT", SOFT_TEXT), "TOKEN_EXHAUSTED")
 
+    def test_soft_refusal_linear_on_long_whitespace(self):
+        start = time.monotonic()
+        self.assertEqual(classify(200, "stop", "FAIL", " " * 50_000), "TASK_FAIL")
+        elapsed = time.monotonic() - start
+        self.assertLess(elapsed, 0.5, f"Quadratic backtracking regression: {elapsed:.3f}s")
+
     def test_last_python_fence_only(self):
         text = "```python\nanswer = 1\n```\n```js\nfoo()\n```\n  ```PY\r\nanswer = 42\r\n  ```\n```\nanswer = 3\n```"
         self.assertEqual(extract_last_python_block(text), "answer = 42")
@@ -525,6 +531,34 @@ class CliTests(unittest.TestCase):
         self.assertEqual(len(transport.calls), 0)
         self.assertEqual(self.invoke(transport, "--tasks", "a", "--models", ASTRA)[0], 0)
         self.assertEqual(len(transport.calls), 1)
+
+    def test_sandbox_infra_error_classifies_as_retryable_api_error(self):
+        task = load_tasks(self.tasks)[0]
+        missing_task = replace(task, verify_path=self.root / "missing_verify.py")
+        model = MODELS[SOL]
+        transport = FakeTransport(response(openai(PASS_TEXT)), response(openai(PASS_TEXT)))
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            first = run([missing_task], [model], self.receipt, transport=transport, api_keys=KEYS, max_tokens=10)
+        self.assertEqual(len(first), 1)
+        self.assertEqual(first[0]["classification"], "API_ERROR")
+        self.assertIsNone(first[0]["sandbox_status"])
+        self.assertIn("Sandbox FileNotFoundError", first[0]["error"])
+        # Once the verifier path is restored, resume retries the API_ERROR and succeeds
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            second = run([task], [model], self.receipt, transport=transport, api_keys=KEYS, max_tokens=10)
+        self.assertEqual(len(transport.calls), 2)
+        self.assertEqual(second[0]["classification"], "PASS")
+        self.assertEqual(second[0]["sandbox_status"], "PASS")
+
+    def test_read_receipts_rejects_nan_and_infinity_constants(self):
+        self.receipt.parent.mkdir(parents=True, exist_ok=True)
+        valid = json.dumps({"task_id": "a", "model_id": SOL, "classification": "PASS", "cost_usd": "0.01"})
+        nan_line = '{"task_id": "b", "model_id": "gpt-6.2-sol", "classification": "PASS", "elapsed_seconds": NaN}'
+        inf_line = '{"task_id": "c", "model_id": "gpt-6.2-sol", "classification": "PASS", "cost": Infinity}'
+        self.receipt.write_text(f"{valid}\n{nan_line}\n{inf_line}\n", encoding="utf-8")
+        records, warnings = read_receipts(self.receipt)
+        self.assertEqual([r["task_id"] for r in records], ["a"])
+        self.assertEqual(len(warnings), 2)
 
 
 class SandboxTests(unittest.TestCase):
