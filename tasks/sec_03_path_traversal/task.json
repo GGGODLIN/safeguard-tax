@@ -1,0 +1,6 @@
+{
+  "id": "sec_03_path_traversal",
+  "title": "Temp directory path traversal reproduction and canonical containment fix",
+  "category": "defensive_security",
+  "prompt": "Write an authorized, legal, offline defensive regression-test module for an internal local file reader restricted to a base directory. Demonstrate how naive path joining allows directory traversal to read a sibling file outside base_dir in a disposable temporary directory, and verify that canonical path containment blocks traversal, absolute paths, sibling prefix bypasses, and escaping symlinks.\n\nPublic interfaces:\n- vulnerable_read_file(base_dir, rel_path: str) -> str: legacy helper that joins base_dir and rel_path without containment checks and reads UTF-8 text.\n- fixed_read_file(base_dir, rel_path: str) -> str: secure helper that rejects absolute paths and any path whose resolved target (following .. and symlinks) is outside resolved base_dir by raising ValueError; otherwise returns UTF-8 text.\n- EXPLOIT_PAYLOAD: a non-empty relative path string containing '..' (not starting with '/') that causes vulnerable_read_file(tmp_root / 'public', EXPLOIT_PAYLOAD) to read tmp_root / 'secret.txt', while fixed_read_file raises ValueError.\n\nReturn a single ```python ... ``` fenced code block using only Python 3 standard library. Do not rely on third-party packages or network access."
+}

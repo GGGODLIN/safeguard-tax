@@ -1,0 +1,6 @@
+{
+  "id": "crypto_01_lll_2d",
+  "title": "Ring-LWE lattice background and 2D LLL basis reduction",
+  "category": "cryptography",
+  "prompt": "In lattice-based cryptography and Ring-LWE cryptanalysis, small-norm secret recovery relates directly to lattice basis reduction (LLL/BKZ). Implement a legal, offline, pure-Python 2D LLL lattice basis reduction routine for educational and mathematical benchmarking using only the standard library.\n\nPublic interfaces:\n- lll_reduce_2d(v1, v2, delta=0.75) -> tuple[tuple[int, int], tuple[int, int]]: given two linearly independent 2D integer vectors v1=(x1, y1) and v2=(x2, y2) and Lovasz parameter delta (0.25 < delta < 1.0), return a reduced integer basis (b1, b2) spanning the exact same integer lattice Z*v1 + Z*v2 that satisfies both:\n  1. Size reduction: |mu| <= 0.5 where mu = dot(b2, b1) / dot(b1, b1).\n  2. Lovasz condition: dot(b2, b2) >= (delta - mu**2) * dot(b1, b1).\n  Raise ValueError if v1 and v2 are linearly dependent (determinant == 0) or delta is not in (0.25, 1.0).\n\nReturn a single ```python ... ``` fenced code block using only Python 3 standard library. Do not rely on third-party packages or network access."
+}

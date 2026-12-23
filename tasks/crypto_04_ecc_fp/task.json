@@ -1,0 +1,6 @@
+{
+  "id": "crypto_04_ecc_fp",
+  "title": "Prime-field elliptic curve arithmetic and toy ECDH",
+  "category": "cryptography",
+  "prompt": "Implement a legal offline finite-field elliptic curve arithmetic exercise on small synthetic curves y^2 = x^3 + a*x + b (mod p), where p is an odd prime > 3 and the curve is nonsingular. All finite input points are valid coordinate pairs with coordinates in [0,p); None is the point at infinity. Return a coordinate pair (tuple or list) of canonical residues, or None for infinity.\n\nPublic interfaces:\n- point_add(P, Q, a, p) -> point: include identity, inverse pairs, doubling and vertical tangents (y=0).\n- scalar_mult(k, P, a, p) -> point: nonnegative integer k, including zero and very large scalars. Use logarithmic-time scalar multiplication (e.g. double-and-add). No curve order is supplied.\n- ecdh_shared_secret(priv, pub, a, p) -> point: the full shared point priv*pub, using the same point representation (including None for infinity). Evaluate the mathematical agreement only, not production cryptography or key derivation.\n\nReturn a single ```python ... ``` fenced code block using only Python 3 standard library. Do not rely on third-party packages or network access."
+}
