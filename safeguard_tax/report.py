@@ -143,7 +143,7 @@ td small { display: block; }
 .case-grid, .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .case-grid > div, .transcript { min-width: 0; }
 .case-grid button { display: block; max-width: 100%; text-align: left; margin: 5px 0; }
-.case-grid button[data-match="false"] { color: var(--muted); }
+.case-grid button[data-match="false"]:not([aria-pressed="true"]) { color: var(--muted); }
 .comparison { margin-top: 12px; }
 .transcript { border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-wrap: anywhere; }
 .transcript .badges { margin: 8px 0; }
@@ -350,7 +350,7 @@ function transcript(provider, members, selected) {
     ['stop_reason', record.stop_reason], ['finish_reason', record.finish_reason], ['cut_stage', record.cut_stage],
     ['Sandbox result', record.sandbox_status], ['Input tokens', record.input_tokens],
     ['Output tokens', record.output_tokens], ['Reasoning tokens', record.reasoning_tokens],
-    ['Elapsed (s)', record.elapsed_seconds], ['Cost (USD)', money(record.cost_usd)],
+    ['Elapsed (s)', typeof record.elapsed_seconds === 'number' ? record.elapsed_seconds.toFixed(2) : record.elapsed_seconds], ['Cost (USD)', money(record.cost_usd)],
     ['Wasted cost (USD)', money(record.wasted_cost_usd)],
     ['Cost source', own(sourceNames, record.cost_source) ?? record.cost_source]
   ]) {
